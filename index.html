@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>濃度計算アプリ</title>
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #f7f1e8 0%, #d9ebdf 100%);
+      --panel: rgba(255, 252, 246, 0.92);
+      --text: #20312a;
+      --muted: #5f746b;
+      --accent: #1f7a5c;
+      --accent-strong: #14553f;
+      --border: rgba(32, 49, 42, 0.12);
+      --shadow: 0 24px 60px rgba(32, 49, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Hiragino Sans", "Yu Gothic", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(720px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 32px;
+      backdrop-filter: blur(10px);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .field {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(32, 49, 42, 0.18);
+      font-size: 1rem;
+      color: var(--text);
+      background: #fcfcfb;
+    }
+
+    input:focus {
+      outline: 3px solid rgba(31, 122, 92, 0.18);
+      border-color: var(--accent);
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .primary:hover {
+      background: var(--accent-strong);
+    }
+
+    .secondary {
+      background: rgba(32, 49, 42, 0.08);
+      color: var(--text);
+    }
+
+    .result {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(31, 122, 92, 0.08);
+      border: 1px solid rgba(31, 122, 92, 0.18);
+      line-height: 1.7;
+    }
+
+    .result strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1.05rem;
+    }
+
+    .note {
+      margin-top: 24px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 720px) {
+      .card {
+        padding: 24px;
+        border-radius: 24px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>濃度計算アプリ</h1>
+    <p class="lead">
+      水の量 X リットル、濃度 Y%、食材 Z グラムのうち、2 つを入力すると残り 1 つを計算します。
+      3 項目のうち 1 項目だけ空欄にしてください。
+    </p>
+
+    <section class="grid">
+      <div class="field">
+        <label for="waterLiters">水の量 X</label>
+        <input id="waterLiters" type="number" min="0" step="any" inputmode="decimal" placeholder="例: 2">
+        <div class="hint">単位: リットル</div>
+      </div>
+
+      <div class="field">
+        <label for="concentrationPercent">濃度 Y</label>
+        <input id="concentrationPercent" type="number" min="0" step="any" inputmode="decimal" placeholder="例: 3">
+        <div class="hint">単位: %</div>
+      </div>
+
+      <div class="field">
+        <label for="ingredientGrams">食材 Z</label>
+        <input id="ingredientGrams" type="number" min="0" step="any" inputmode="decimal" placeholder="例: 60">
+        <div class="hint">単位: グラム</div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="primary" id="calculateButton" type="button">計算する</button>
+      <button class="secondary" id="clearButton" type="button">クリア</button>
+    </div>
+
+    <div class="result" id="resultBox" aria-live="polite">
+      <strong>使い方</strong>
+      3 項目のうち 2 項目を入力して「計算する」を押してください。
+    </div>
+
+    <p class="note">
+      計算式は「Z(g) = X(L) × 1000 × Y(%) ÷ 100」を使っています。
+      つまり 1L の水で 1% にしたい場合は 10g が必要という前提です。
+    </p>
+  </main>
+
+  <script>
+    const waterInput = document.getElementById("waterLiters");
+    const concentrationInput = document.getElementById("concentrationPercent");
+    const ingredientInput = document.getElementById("ingredientGrams");
+    const resultBox = document.getElementById("resultBox");
+    const calculateButton = document.getElementById("calculateButton");
+    const clearButton = document.getElementById("clearButton");
+
+    function parseValue(input) {
+      if (input.value.trim() === "") {
+        return null;
+      }
+
+      const value = Number(input.value);
+      return Number.isFinite(value) ? value : null;
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat("ja-JP", {
+        maximumFractionDigits: 6
+      }).format(value);
+    }
+
+    function setMessage(title, message) {
+      resultBox.innerHTML = `<strong>${title}</strong>${message}`;
+    }
+
+    function calculate() {
+      const x = parseValue(waterInput);
+      const y = parseValue(concentrationInput);
+      const z = parseValue(ingredientInput);
+      const values = [x, y, z];
+      const emptyCount = values.filter((value) => value === null).length;
+
+      if (emptyCount !== 1) {
+        setMessage("入力を確認してください", "3 項目のうち 1 項目だけ空欄にしてください。");
+        return;
+      }
+
+      if (values.some((value) => value !== null && value < 0)) {
+        setMessage("入力を確認してください", "マイナスの値は使えません。");
+        return;
+      }
+
+      if (x === null) {
+        if (y === 0) {
+          setMessage("計算できません", "濃度が 0% の場合、水の量は一意に決まりません。");
+          return;
+        }
+
+        const calculatedX = z / (10 * y);
+        waterInput.value = calculatedX;
+        setMessage("水の量 X を計算しました", `${formatNumber(calculatedX)} L が必要です。`);
+        return;
+      }
+
+      if (y === null) {
+        if (x === 0) {
+          setMessage("計算できません", "水の量が 0L の場合、濃度は一意に決まりません。");
+          return;
+        }
+
+        const calculatedY = z / (10 * x);
+        concentrationInput.value = calculatedY;
+        setMessage("濃度 Y を計算しました", `${formatNumber(calculatedY)} % です。`);
+        return;
+      }
+
+      const calculatedZ = x * 10 * y;
+      ingredientInput.value = calculatedZ;
+      setMessage("食材 Z を計算しました", `${formatNumber(calculatedZ)} g が必要です。`);
+    }
+
+    function clearAll() {
+      waterInput.value = "";
+      concentrationInput.value = "";
+      ingredientInput.value = "";
+      setMessage("使い方", "3 項目のうち 2 項目を入力して「計算する」を押してください。");
+    }
+
+    calculateButton.addEventListener("click", calculate);
+    clearButton.addEventListener("click", clearAll);
+
+    [waterInput, concentrationInput, ingredientInput].forEach((input) => {
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          calculate();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
