@@ -5,3 +5,5 @@
 上記をブラウザで利用できるウェブアプリとして URL がわかれば動かせるようにしてほしい。
 
 公開 URL: https://bizhara.github.io/ConcentrationCalculator-Codex/
+
+<img width="722" height="660" alt="スクリーンショット 2026-06-25 21 11 37" src="https://github.com/user-attachments/assets/392026ac-94ed-4e25-8c92-649423183cac" />
